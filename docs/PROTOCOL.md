@@ -432,7 +432,7 @@ sequenceDiagram
     S-->>Bob: PLAYER_JOINED Chloe 3
 
     Alice->>S: THEMES
-    S-->>Alice: THEMES culture
+    S-->>Alice: THEMES culture|geo
 
     Note over Alice,S: 2. Lancement et Question 1 (tous les joueurs repondent)
 
