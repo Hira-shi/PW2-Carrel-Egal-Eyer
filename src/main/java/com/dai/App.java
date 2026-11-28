@@ -10,7 +10,7 @@ import java.util.concurrent.Callable;
         name = "app",
         mixinStandardHelpOptions = true,
         version = "1.0",
-        description = "Application client-serveur.",
+        description = "Quiz architecture client-serveur.",
         subcommands = {
                 ServerCommand.class,
                 ClientCommand.class
