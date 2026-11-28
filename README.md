@@ -14,7 +14,7 @@ Le protocole applicatif est décrit dans [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 Cette section précise les règles du quiz, complémentaires à la [spécification du protocole](docs/PROTOCOL.md).
 
-- **Nombre de questions (`N`) :** Une partie comporte `5` questions tirées aléatoirement. Si un filtre de thème contient moins de `5` questions, la partie se joue sur toutes les questions disponibles pour ce thème.
+- **Nombre de questions (`N`) :** Une partie lancée sans thème spécifique comporte `5` questions tirées aléatoirement. Si une partie est lancée avec un filtre de thème et que ce dernier contient moins de `5` questions, la partie se joue sur toutes les questions disponibles pour ce thème.
 
 
 - **Temps de réponse :** Chaque question dispose d'un délai maximum de `20` secondes. Elle se clôture plus tôt dès que tous les joueurs présents ont répondu.
