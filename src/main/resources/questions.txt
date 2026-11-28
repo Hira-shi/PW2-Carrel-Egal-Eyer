@@ -1,0 +1,18 @@
+geo|Capitale de la Suisse ?|Zurich|Berne|Genève|Lausanne|2
+geo|Plus long fleuve d'Europe ?|Danube|Volga|Rhin|Seine|2
+geo|Capitale du Japon ?|Osaka|Kyoto|Tokyo|Sapporo|3
+geo|Montagne la plus haute du monde ?|Everest|K2|Kilimandjaro|Mont Blanc|1
+geo|Océan le plus grand ?|Atlantique|Indien|Pacifique|Arctique|3
+culture|Film réalisé par Steven Spielberg ?|Jurassic Park|Amélie|Le Parrain|Titanic|1
+culture|Combien de cordes possède une guitare classique ?|4|5|6|7|3
+culture|Quel instrument est à vent ?|Piano|Flûte|Violon|Guitare|2
+culture|Couleur du ciel dégagé ?|Rouge|Bleu|Vert|Jaune|2
+culture|Combien de couleurs a l'arc-en-ciel ?|5|6|7|8|3
+sciences|Formule chimique de l'eau ?|CO2|H2O|O2|NaCl|2
+sciences|Symbole chimique de l'or ?|Ag|Au|Fe|Cu|2
+sciences|Nombre de planètes du système solaire ?|7|8|9|10|2
+sciences|Particule de charge négative ?|Proton|Neutron|Electron|Photon|3
+sciences|Unité de force ?|Joule|Newton|Watt|Pascal|2
+sciences|Vitesse de la lumière dans le vide ?|300000 km/s|150000 km/s|1000000 km/s|10000 km/s|1
+histoire|Année de début de la Révolution française ?|1789|1799|1815|1848|1
+histoire|Premier président de la Ve République ?|Charles de Gaulle|Georges Pompidou|François Mitterrand|Jacques Chirac|1
