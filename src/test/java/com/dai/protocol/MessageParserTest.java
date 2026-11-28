@@ -1,0 +1,116 @@
+package com.dai.protocol;
+
+import org.junit.jupiter.api.Test;
+
+import static com.dai.protocol.Command.Type.ANSWER;
+import static com.dai.protocol.Command.Type.JOIN;
+import static com.dai.protocol.Command.Type.QUIT;
+import static com.dai.protocol.Command.Type.START;
+import static com.dai.protocol.Command.Type.THEMES;
+import static com.dai.protocol.ErrorCode.EMPTY_LINE;
+import static com.dai.protocol.ErrorCode.INVALID_ANSWER;
+import static com.dai.protocol.ErrorCode.INVALID_USERNAME;
+import static com.dai.protocol.ErrorCode.LINE_TOO_LONG;
+import static com.dai.protocol.ErrorCode.MALFORMED_SYNTAX;
+import static com.dai.protocol.ErrorCode.UNKNOWN_COMMAND;
+import static com.dai.protocol.ErrorCode.UNKNOWN_THEME;
+import static com.dai.protocol.ProtocolConstants.MAX_LINE_BYTES;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class MessageParserTest {
+
+    private final MessageParser parser = new MessageParser();
+
+    @Test
+    void parsesJoin() {
+        Command command = command("JOIN Alice");
+
+        assertEquals(JOIN, command.getType());
+        assertEquals("Alice", command.getArgument());
+        assertNull(command.getChoice());
+    }
+
+    @Test
+    void rejectsInvalidUsername() {
+        assertEquals(INVALID_USERNAME, error("JOIN a!"));
+        assertEquals(INVALID_USERNAME, error("JOIN ab"));
+        assertEquals(INVALID_USERNAME, error("JOIN CestUnPseudoTropLong"));
+    }
+
+    @Test
+    void rejectsUnknownCommandAndEmptyLine() {
+        assertEquals(UNKNOWN_COMMAND, error("HELLO"));
+        assertEquals(UNKNOWN_COMMAND, error("join Alice"));
+        assertEquals(EMPTY_LINE, error(""));
+        assertEquals(EMPTY_LINE, error("\r"));
+    }
+
+    @Test
+    void rejectsBadSpacing() {
+        assertEquals(MALFORMED_SYNTAX, error("JOIN  Alice"));
+        assertEquals(MALFORMED_SYNTAX, error("JOIN Alice "));
+        assertEquals(MALFORMED_SYNTAX, error(" JOIN Alice"));
+        assertEquals(MALFORMED_SYNTAX, error("JOIN Alice Bob"));
+    }
+
+    @Test
+    void parsesThemesAndQuitWithoutArguments() {
+        assertEquals(THEMES, command("THEMES").getType());
+        assertEquals(QUIT, command("QUIT").getType());
+        assertEquals(MALFORMED_SYNTAX, error("THEMES geo"));
+        assertEquals(MALFORMED_SYNTAX, error("QUIT now"));
+    }
+
+    @Test
+    void parsesStartWithOptionalThemeOnly() {
+        Command all = command("START");
+        assertEquals(START, all.getType());
+        assertNull(all.getArgument());
+
+        Command geo = command("START Geo");
+        assertEquals(START, geo.getType());
+        assertEquals("geo", geo.getArgument());
+
+        assertEquals(MALFORMED_SYNTAX, error("START geo europe"));
+        assertEquals(UNKNOWN_THEME, error("START café"));
+    }
+
+    @Test
+    void parsesAnswerRange() {
+        Command answer = command("ANSWER 2");
+        assertEquals(ANSWER, answer.getType());
+        assertEquals(2, answer.getChoice().intValue());
+
+        assertEquals(INVALID_ANSWER, error("ANSWER 9"));
+        assertEquals(INVALID_ANSWER, error("ANSWER 0"));
+        assertEquals(INVALID_ANSWER, error("ANSWER x"));
+        assertEquals(MALFORMED_SYNTAX, error("ANSWER 1 2"));
+    }
+
+    @Test
+    void rejectsLineLongerThanLimit() {
+        assertEquals(LINE_TOO_LONG, error("JOIN " + "a".repeat(MAX_LINE_BYTES)));
+    }
+
+    @Test
+    void errorLineUsesSpecDescription() {
+        assertEquals("ERROR 1 Malformed syntax", MALFORMED_SYNTAX.line());
+        assertEquals("ERROR 6 Invalid answer choice", INVALID_ANSWER.line());
+        assertEquals("ERROR 9 Unknown theme", UNKNOWN_THEME.line());
+    }
+
+    private Command command(String line) {
+        ParseResult result = parser.parse(line);
+        assertTrue(result.isSuccess(), () -> "Commande attendue pour : " + line);
+        return result.getCommand();
+    }
+
+    private ErrorCode error(String line) {
+        ParseResult result = parser.parse(line);
+        assertFalse(result.isSuccess(), () -> "Erreur attendue pour : " + line);
+        return result.getError();
+    }
+}
