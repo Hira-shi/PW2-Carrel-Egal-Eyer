@@ -85,9 +85,9 @@ Un message suit toujours la structure suivante : `COMMANDE [arg1] [arg2] ...`.
   - **Unicité :** La comparaison est insensible à la casse (`Bob` et `bob` représentent le même pseudo), mais le serveur conserve la casse d'origine pour l'affichage.
 
 
-- **Thème et sous-thème (`<theme>`, `<sous_theme>`) :**
+- **Thème (`<theme>`) :**
   - **Règle :** Entre 2 et 20 caractères, uniquement des lettres minuscules non accentuées (`a` à `z`), des chiffres (`0` à `9`), le tiret `-` ou le tiret bas `_` (expression régulière : `^[a-z0-9_-]{2,20}$`).
-  - **Normalisation :** Les valeurs envoyées dans `START` sont converties en minuscules côté serveur (`Geo` est traité comme `geo`).
+  - **Normalisation :** La valeur envoyée dans `START` est convertie en minuscules côté serveur (`Geo` est traité comme `geo`).
 
 
 - **Textes des questions et des choix (`<texte>`, `<choix1..4>`) :**
@@ -119,7 +119,7 @@ Permet à un client connecté d'entrer dans le lobby avec un pseudo.
 
 #### `THEMES`
 
-Demande la liste des thèmes et sous-thèmes disponibles sur le serveur.
+Demande la liste des thèmes disponibles sur le serveur.
 
 - **Syntaxe :** `THEMES`
 - **Paramètres :** Aucun.
@@ -130,16 +130,15 @@ Demande la liste des thèmes et sous-thèmes disponibles sur le serveur.
   - `ERROR 2` : commande envoyée hors de l'état `LOBBY`.
 - **Exemple :**
   - Client → Serveur : `THEMES\n`
-  - Serveur → Client : `THEMES culture:cinema,musique|geo:europe,monde\n`
+  - Serveur → Client : `THEMES culture|geo\n`
 
 #### `START`
 
 Lance une nouvelle partie pour l'ensemble des joueurs présents dans le lobby.
 
-- **Syntaxe :** `START [theme [sous_theme]]`
+- **Syntaxe :** `START [theme]`
 - **Paramètres :**
   - `theme` *(optionnel)* : limite les questions à un thème précis.
-  - `sous_theme` *(optionnel, requiert `theme`)* : limite les questions à un sous-thème précis.
   - Sans argument : tirage dans toute la banque de questions.
 - **État requis :** `LOBBY` avec au moins 2 joueurs connectés.
 - **Réponses possibles :**
@@ -148,11 +147,10 @@ Lance une nouvelle partie pour l'ensemble des joueurs présents dans le lobby.
   - `ERROR 2` : commande envoyée avant `JOIN` (état `CONNECTED`).
   - `ERROR 5` : moins de 2 joueurs présents dans le lobby.
   - `ERROR 8` : une partie est déjà en cours (inclut le cas de deux `START` simultanés : le second reçoit `ERROR 8`).
-  - `ERROR 9` : le thème ou le sous-thème demandé n'existe pas.
+  - `ERROR 9` : le thème demandé n'existe pas.
 - **Exemples :**
   - Client → Serveur : `START\n`
   - Client → Serveur : `START geo\n`
-  - Client → Serveur : `START geo europe\n`
 
 #### `ANSWER`
 
@@ -200,13 +198,13 @@ Confirme l'entrée d'un client dans le lobby.
 
 #### `THEMES`
 
-Retourne les thèmes et sous-thèmes disponibles sur le serveur.
+Retourne les thèmes disponibles sur le serveur.
 
-- **Syntaxe :** `THEMES <theme1>:<sous1>,<sous2>|<theme2>:<sous1>,...`
-- **Paramètres :** Les thèmes sont triés par ordre alphabétique et séparés par `|` ; pour chaque thème, les sous-thèmes sont triés par ordre alphabétique et séparés par `,`.
+- **Syntaxe :** `THEMES <theme1>|<theme2>|...`
+- **Paramètres :** Les thèmes sont triés par ordre alphabétique et séparés par `|`.
 - **Moment d'envoi :** En réponse à la commande client `THEMES`.
 - **Destinataire :** Uniquement le client demandeur.
-- **Exemple :** `THEMES culture:cinema,musique|geo:europe,monde\n`
+- **Exemple :** `THEMES culture|geo\n`
 
 #### `PLAYER_JOINED`
 
@@ -321,7 +319,7 @@ Afin de garder un nombre réduit de codes faciles à traiter côté client tout 
 | `6` | `Invalid answer choice` | `<choix>` dans `ANSWER` n'est pas un entier entre `1` et `4`. |
 | `7` | `Already answered this question` | `ANSWER` reçu alors que le joueur a déjà répondu à la question en cours. |
 | `8` | `Game already in progress` | `JOIN` ou `START` reçu pendant qu'une partie est déjà active (inclut deux `START` simultanés). |
-| `9` | `Unknown theme or subtheme` | Le thème ou le sous-thème demandé dans `START` n'existe pas. |
+| `9` | `Unknown theme` | Le thème demandé dans `START` n'existe pas. |
 
 ### 7.2 Ordre de vérification
 
@@ -389,7 +387,7 @@ sequenceDiagram
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `JOIN <pseudo>` | `JOINED <nb>` + `PLAYER_JOINED` *(→ `LOBBY`)* ; ou `ERROR 1` / `3` / `4` | `ERROR 8` *(ou `ERROR 1`)* | `ERROR 2` | `ERROR 2` | `ERROR 2` |
 | `THEMES` | `ERROR 2` | `ERROR 2` | `THEMES <catalogue>` *(ou `ERROR 1`)* | `ERROR 2` | `ERROR 2` |
-| `START [t [st]]` | `ERROR 2` | `ERROR 2` | `QUESTION 1 ...` *(→ `IN_GAME`)* ; ou `ERROR 1` / `5` / `8` / `9` | `ERROR 8` | `ERROR 8` |
+| `START [theme]` | `ERROR 2` | `ERROR 2` | `QUESTION 1 ...` *(→ `IN_GAME`)* ; ou `ERROR 1` / `5` / `8` / `9` | `ERROR 8` | `ERROR 8` |
 | `ANSWER <choix>` | `ERROR 2` | `ERROR 2` | `ERROR 2` | `ANSWER_OK` *(→ `ANSWERED`)* ; ou `ERROR 1` / `6` | `ERROR 7` *(ou `ERROR 1`)* |
 | `QUIT` | `BYE` + fermeture | `BYE` + fermeture | `BYE` + fermeture + `PLAYER_LEFT` | `BYE` + fermeture + `PLAYER_LEFT` | `BYE` + fermeture + `PLAYER_LEFT` |
 | *Inconnu / malformé* | `ERROR 1` | `ERROR 1` | `ERROR 1` | `ERROR 1` | `ERROR 1` |
@@ -434,11 +432,11 @@ sequenceDiagram
     S-->>Bob: PLAYER_JOINED Chloe 3
 
     Alice->>S: THEMES
-    S-->>Alice: THEMES culture:cinema,musique|geo:europe,monde
+    S-->>Alice: THEMES culture|geo
 
     Note over Alice,S: 2. Lancement et Question 1 (tous les joueurs repondent)
 
-    Alice->>S: START geo europe
+    Alice->>S: START geo
     S-->>Alice: QUESTION 1 2 Capitale suisse ?|Zurich|Berne|Geneve|Lausanne
     S-->>Bob: QUESTION 1 2 Capitale suisse ?|Zurich|Berne|Geneve|Lausanne
     S-->>Chloe: QUESTION 1 2 Capitale suisse ?|Zurich|Berne|Geneve|Lausanne
@@ -541,7 +539,7 @@ sequenceDiagram
     S-->>Alice: PLAYER_JOINED Bob 2
 
     Alice->>S: START cuisine
-    S-->>Alice: ERROR 9 Unknown theme or subtheme
+    S-->>Alice: ERROR 9 Unknown theme
 ```
 
 ### 8.4 Scénario d'erreur 3 : concurrence et erreurs en cours de partie
