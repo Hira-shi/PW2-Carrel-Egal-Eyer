@@ -82,7 +82,6 @@ Un message suit toujours la structure suivante : `COMMANDE [arg1] [arg2] ...`.
 
 - **Pseudo (`<pseudo>`) :**
   - **Règle :** Entre 3 et 12 caractères, uniquement des lettres non accentuées (`A` à `Z`, `a` à `z`) et des chiffres (`0` à `9`), sans espace ni caractère spécial (expression régulière : `^[A-Za-z0-9]{3,12}$`).
-
   - **Unicité :** La comparaison est insensible à la casse (`Bob` et `bob` représentent le même pseudo), mais le serveur conserve la casse d'origine pour l'affichage.
 
 
@@ -335,7 +334,13 @@ Lorsqu'une ligne est reçue, le serveur applique les contrôles dans l'ordre sui
 
 ### 7.3 Diagramme de séquence des états d'une session
 
-Une session évolue chronologiquement entre quatre états actifs (`CONNECTED`, `LOBBY`, `IN_GAME`, `ANSWERED`) jusqu'à sa fermeture (`CLOSED`).
+Une session évolue chronologiquement entre les cinq états suivants :
+
+- **`CONNECTED` :** Connexion TCP établie, mais le client ne s'est pas encore identifié avec `JOIN`.
+- **`LOBBY` :** Le joueur est identifié par son pseudo et attend le lancement d'une partie.
+- **`IN_GAME` :** Une partie est en cours et le joueur n'a pas encore répondu à la question active.
+- **`ANSWERED` :** Le joueur a déjà envoyé sa réponse pour la question active et attend la clôture du tour.
+- **`CLOSED` :** La session est terminée suite à un `QUIT` ou à la fermeture de la connexion TCP.
 
 ```mermaid
 sequenceDiagram
