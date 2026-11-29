@@ -109,8 +109,27 @@ public final class QuestionBank {
         return pickQuestions(null);
     }
 
+    /**
+     * Tire au hasard le nombre de questions par défaut
+     * ({@link ProtocolConstants#QUESTIONS_PER_GAME}).
+     *
+     * @param theme thème des questions, ou {@code null} pour tirer dans toute la banque
+     * @return les questions tirées, au plus {@code QUESTIONS_PER_GAME}
+     */
     public List<Question> pickQuestions(String theme) {
-        return select(theme, QUESTIONS_PER_GAME, random);
+        return pickQuestions(theme, QUESTIONS_PER_GAME);
+    }
+
+    /**
+     * Tire au hasard un nombre donné de questions.
+     *
+     * @param theme thème des questions, ou {@code null} pour tirer dans toute la banque
+     * @param count nombre de questions voulues
+     * @return les questions tirées : moins de {@code count} si le thème n'en contient pas assez,
+     *         et une liste vide si {@code count <= 0} ou si le thème n'existe pas
+     */
+    public List<Question> pickQuestions(String theme, int count) {
+        return select(theme, count, random);
     }
 
     public List<Question> select(String theme, int count, Random random) {
