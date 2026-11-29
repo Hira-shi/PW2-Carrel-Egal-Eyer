@@ -1,0 +1,12 @@
+# Fichiers exclus du contexte de build Docker
+# Evite de copier l'historique Git, les builds locaux et les fichiers d'IDE
+target/
+.git/
+.gitignore
+.idea/
+*.iml
+.vscode/
+.DS_Store
+docs/
+README.md
+CONTRIBUTING.md

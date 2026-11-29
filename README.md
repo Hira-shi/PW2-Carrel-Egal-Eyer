@@ -91,12 +91,53 @@ java -jar target/app.jar client --help
 
 ## Lancer avec Docker
 
-> **TODO (#28) :** ajouter les commandes pour récupérer l'image et lancer le serveur
-> et le client avec Docker.
+Aucune installation de Java ou de Maven n'est nécessaire : Docker suffit.
 
-## Construire et publier l'image
+### Récupérer l'image publique
 
-> **TODO (#28) :** ajouter les commandes pour construire l'image Docker et la publier.
+```bash
+docker pull ghcr.io/px55avd/pw2-carrel-egal-eyer:latest
+```
+
+### Lancer le serveur
+
+```bash
+docker run --rm -p 6655:6655 ghcr.io/px55avd/pw2-carrel-egal-eyer:latest server
+```
+
+### Lancer un client (dans un autre terminal)
+
+Sur **macOS / Windows (Docker Desktop)** :
+
+```bash
+docker run --rm -it ghcr.io/px55avd/pw2-carrel-egal-eyer:latest client --host host.docker.internal
+```
+
+Sur **Linux** (ajoute la résolution de `host.docker.internal` vers la machine hôte) :
+
+```bash
+docker run --rm -it --add-host=host.docker.internal:host-gateway ghcr.io/px55avd/pw2-carrel-egal-eyer:latest client --host host.docker.internal
+```
+
+*(Pour vous connecter à un serveur sur une autre machine du réseau, remplacez `host.docker.internal` par son adresse IP et ajoutez `--port <port>` si le port par défaut `6655` a été modifié.)*
+
+## Construire et publication l'image
+
+```bash
+# 1. Cloner le dépôt et compiler le JAR
+git clone [https://github.com/Hira-shi/PW2-Carrel-Egal-Eyer.git](https://github.com/Hira-shi/PW2-Carrel-Egal-Eyer.git)
+cd PW2-Carrel-Egal-Eyer
+./mvnw clean package
+
+# 2. Construire et taguer l'image Docker
+docker build -t ghcr.io/px55avd/pw2-carrel-egal-eyer:latest .
+
+# 3. Se connecter à GitHub Container Registry (Personal Access Token avec write:packages)
+echo "$GITHUB_TOKEN" | docker login ghcr.io -u px55avd --password-stdin
+
+# 4. Publier l'image sur GHCR
+docker push ghcr.io/px55avd/pw2-carrel-egal-eyer:latest
+```
 
 ## Lancer les tests
 
