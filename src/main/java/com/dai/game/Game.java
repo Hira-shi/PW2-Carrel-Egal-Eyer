@@ -23,6 +23,7 @@ import static com.dai.protocol.ErrorCode.UNKNOWN_THEME;
 import static com.dai.protocol.ErrorCode.USERNAME_TAKEN;
 import static com.dai.protocol.ProtocolConstants.MAX_CHOICE;
 import static com.dai.protocol.ProtocolConstants.MIN_CHOICE;
+import static com.dai.protocol.ProtocolConstants.QUESTIONS_PER_GAME;
 import static com.dai.protocol.ProtocolConstants.USERNAME_PATTERN;
 
 /** Autorité centrale de la partie. Toutes les transitions sont protégées par un seul verrou. */
@@ -58,6 +59,7 @@ public final class Game {
     private final Map<String, Player> players = new LinkedHashMap<>();
     private final Map<String, Answer> answers = new LinkedHashMap<>();
     private final QuestionBank bank;
+    private final int questionsPerGame;
 
     private Phase phase = Phase.LOBBY;
     private List<Question> questions = List.of();
@@ -69,8 +71,34 @@ public final class Game {
         this(QuestionBank.load());
     }
 
+    /**
+     * Crée une partie avec le nombre de questions par défaut
+     * ({@link com.dai.protocol.ProtocolConstants#QUESTIONS_PER_GAME}).
+     *
+     * @param bank banque de questions dans laquelle les questions sont tirées
+     * @throws NullPointerException si {@code bank} est {@code null}
+     */
     public Game(QuestionBank bank) {
+        this(bank, QUESTIONS_PER_GAME);
+    }
+
+    /**
+     * Crée une partie avec un nombre de questions choisi.
+     *
+     * <p>Si le thème demandé contient moins de questions que {@code questionsPerGame},
+     * la partie se joue sur toutes les questions disponibles pour ce thème.</p>
+     *
+     * @param bank             banque de questions dans laquelle les questions sont tirées
+     * @param questionsPerGame nombre maximal de questions par partie, au moins 1
+     * @throws NullPointerException     si {@code bank} est {@code null}
+     * @throws IllegalArgumentException si {@code questionsPerGame} est inférieur à 1
+     */
+    public Game(QuestionBank bank, int questionsPerGame) {
+        if (questionsPerGame < 1) {
+            throw new IllegalArgumentException("Le nombre de questions doit être >= 1");
+        }
         this.bank = Objects.requireNonNull(bank, "bank");
+        this.questionsPerGame = questionsPerGame;
     }
 
     public static Outcome toCaller(String sessionId, String line) {
@@ -194,7 +222,7 @@ public final class Game {
         if (theme != null && !bank.hasTheme(theme)) {
             return toCaller(sessionId, UNKNOWN_THEME.line());
         }
-        List<Question> selected = theme == null ? bank.pickQuestions() : bank.pickQuestions(theme);
+        List<Question> selected = bank.pickQuestions(theme, questionsPerGame);
         if (selected.isEmpty()) {
             return toCaller(sessionId, UNKNOWN_THEME.line());
         }
