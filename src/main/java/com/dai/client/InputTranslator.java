@@ -25,6 +25,10 @@ final class InputTranslator {
             "  help            afficher cette aide",
             "  quit            quitter le jeu");
 
+    /** Classe utilitaire : pas d'instance. */
+    private InputTranslator() {
+    }
+
     /**
      * Traduit une saisie de l'utilisateur.
      *
@@ -63,6 +67,12 @@ final class InputTranslator {
         };
     }
 
+    /**
+     * Traduit {@code join <pseudo>} en {@code JOIN <pseudo>}, après avoir vérifié le pseudo.
+     *
+     * @param parts mots de la saisie, le premier étant {@code join}
+     * @return la ligne à envoyer, ou un message d'erreur local
+     */
     private static Translation join(String[] parts) {
         if (parts.length != 2) {
             return Translation.local("Usage : join <pseudo>");
@@ -73,6 +83,12 @@ final class InputTranslator {
         return Translation.send("JOIN " + parts[1]);
     }
 
+    /**
+     * Traduit {@code start [theme]} en {@code START [theme]}, avec le thème en minuscules.
+     *
+     * @param parts mots de la saisie, le premier étant {@code start}
+     * @return la ligne à envoyer, ou un message d'erreur local
+     */
     private static Translation start(String[] parts) {
         if (parts.length == 1) {
             return Translation.send("START");
@@ -87,6 +103,12 @@ final class InputTranslator {
         return Translation.send("START " + ret);
     }
 
+    /**
+     * Traduit {@code answer <choix>} en {@code ANSWER <choix>}.
+     *
+     * @param choice choix tapé par l'utilisateur
+     * @return la ligne à envoyer, ou un message d'erreur local
+     */
     private static Translation answer(String choice) {
         if (!isChoice(choice)) {
             return Translation.local("Réponse invalide : tapez un nombre entre " + MIN_CHOICE + " et " + MAX_CHOICE + ".");
@@ -94,6 +116,12 @@ final class InputTranslator {
         return Translation.send("ANSWER " + choice);
     }
 
+    /**
+     * Indique si une saisie est un numéro de réponse valide.
+     *
+     * @param value texte à vérifier
+     * @return {@code true} pour un seul chiffre entre {@code MIN_CHOICE} et {@code MAX_CHOICE}
+     */
     private static boolean isChoice(String value) {
         if (!value.matches("[0-9]")) {
             return false;
@@ -108,8 +136,11 @@ final class InputTranslator {
      */
     static final class Translation {
 
+        /** Ligne du protocole à envoyer au serveur, ou {@code null}. */
         private final String toSend;
+        /** Message à afficher localement, ou {@code null}. */
         private final String message;
+        /** {@code true} si l'utilisateur veut quitter le jeu. */
         private final boolean quit;
 
         /**

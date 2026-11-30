@@ -10,8 +10,10 @@ import static com.dai.protocol.Scoring.PlayerScore;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+/** Tests de {@link Scoring} : points selon le rang et classement des joueurs. */
 class ScoringTest {
 
+    /** Les points diminuent avec le rang de la bonne réponse, et un rang inférieur à 1 est refusé. */
     @Test
     void awardsPointsByCorrectAnswerRank() {
         assertEquals(1000, Scoring.pointsForRank(1));
@@ -23,6 +25,7 @@ class ScoringTest {
         assertThrows(IllegalArgumentException.class, () -> Scoring.pointsForRank(0));
     }
 
+    /** Le classement trie par score décroissant, puis par pseudo sans tenir compte de la casse. */
     @Test
     void sortsByScoreThenByCaseInsensitiveUsername() {
         Map<String, Integer> scores = new HashMap<>();
@@ -38,6 +41,7 @@ class ScoringTest {
                 ranking.stream().map(PlayerScore::getRank).toList());
     }
 
+    /** Le podium contient les trois meilleurs joueurs, du premier au troisième. */
     @Test
     void limitsTop3ToThreePlayers() {
         Map<String, Integer> scores = new HashMap<>();
@@ -52,6 +56,7 @@ class ScoringTest {
                 top3.stream().map(PlayerScore::getUsername).toList());
     }
 
+    /** La place d'un joueur est trouvée sans tenir compte de la casse de son pseudo. */
     @Test
     void findsRankIgnoringUsernameCase() {
         Map<String, Integer> scores = Map.of("Bob", 1000, "Alice", 800);

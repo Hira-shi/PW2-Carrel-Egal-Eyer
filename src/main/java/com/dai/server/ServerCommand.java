@@ -27,6 +27,12 @@ public class ServerCommand implements Callable<Integer> {
     @CommandLine.Spec
     private CommandLine.Model.CommandSpec spec;
 
+    /**
+     * Crée la sous-commande avec les valeurs par défaut. Utilisé par picocli.
+     */
+    public ServerCommand() {
+    }
+
     /** Port TCP d'écoute du serveur. */
     @CommandLine.Option(
             names = {"-p", "--port"},

@@ -20,10 +20,13 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Tests de {@link MessageParser} : syntaxe des commandes client et erreurs du protocole. */
 class MessageParserTest {
 
+    /** Analyseur testé. */
     private final MessageParser parser = new MessageParser();
 
+    /** {@code JOIN} avec un pseudo valide est reconnu. */
     @Test
     void parsesJoin() {
         Command command = command("JOIN Alice");
@@ -33,6 +36,7 @@ class MessageParserTest {
         assertNull(command.getChoice());
     }
 
+    /** Un pseudo au mauvais format produit {@code INVALID_USERNAME}. */
     @Test
     void rejectsInvalidUsername() {
         assertEquals(INVALID_USERNAME, error("JOIN a!"));
@@ -40,6 +44,7 @@ class MessageParserTest {
         assertEquals(INVALID_USERNAME, error("JOIN CestUnPseudoTropLong"));
     }
 
+    /** Une commande inconnue ou une ligne vide produit l'erreur correspondante. */
     @Test
     void rejectsUnknownCommandAndEmptyLine() {
         assertEquals(UNKNOWN_COMMAND, error("HELLO"));
@@ -48,6 +53,7 @@ class MessageParserTest {
         assertEquals(EMPTY_LINE, error("\r"));
     }
 
+    /** Des espaces en trop ou manquants produisent {@code MALFORMED_SYNTAX}. */
     @Test
     void rejectsBadSpacing() {
         assertEquals(MALFORMED_SYNTAX, error("JOIN  Alice"));
@@ -56,6 +62,7 @@ class MessageParserTest {
         assertEquals(MALFORMED_SYNTAX, error("JOIN Alice Bob"));
     }
 
+    /** {@code THEMES} et {@code QUIT} sont reconnus seulement sans argument. */
     @Test
     void parsesThemesAndQuitWithoutArguments() {
         assertEquals(THEMES, command("THEMES").getType());
@@ -64,6 +71,7 @@ class MessageParserTest {
         assertEquals(MALFORMED_SYNTAX, error("QUIT now"));
     }
 
+    /** {@code START} accepte au plus un thème, mis en minuscules. */
     @Test
     void parsesStartWithOptionalThemeOnly() {
         Command all = command("START");
@@ -78,6 +86,7 @@ class MessageParserTest {
         assertEquals(UNKNOWN_THEME, error("START café"));
     }
 
+    /** {@code ANSWER} n'accepte qu'un nombre entre 1 et 4. */
     @Test
     void parsesAnswerRange() {
         Command answer = command("ANSWER 2");
@@ -90,11 +99,13 @@ class MessageParserTest {
         assertEquals(MALFORMED_SYNTAX, error("ANSWER 1 2"));
     }
 
+    /** Une ligne plus longue que la limite produit {@code LINE_TOO_LONG}. */
     @Test
     void rejectsLineLongerThanLimit() {
         assertEquals(LINE_TOO_LONG, error("JOIN " + "a".repeat(MAX_LINE_BYTES)));
     }
 
+    /** La ligne {@code ERROR} reprend le code et la description de la spécification. */
     @Test
     void errorLineUsesSpecDescription() {
         assertEquals("ERROR 1 Malformed syntax", MALFORMED_SYNTAX.line());
@@ -102,12 +113,24 @@ class MessageParserTest {
         assertEquals("ERROR 9 Unknown theme", UNKNOWN_THEME.line());
     }
 
+    /**
+     * Analyse une ligne qui doit être valide.
+     *
+     * @param line ligne à analyser
+     * @return la commande reconnue
+     */
     private Command command(String line) {
         ParseResult result = parser.parse(line);
         assertTrue(result.isSuccess(), () -> "Commande attendue pour : " + line);
         return result.getCommand();
     }
 
+    /**
+     * Analyse une ligne qui doit être en erreur.
+     *
+     * @param line ligne à analyser
+     * @return l'erreur détectée
+     */
     private ErrorCode error(String line) {
         ParseResult result = parser.parse(line);
         assertFalse(result.isSuccess(), () -> "Erreur attendue pour : " + line);

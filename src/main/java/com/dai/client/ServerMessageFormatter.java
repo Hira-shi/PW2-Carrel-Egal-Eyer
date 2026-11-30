@@ -9,6 +9,10 @@ package com.dai.client;
  */
 final class ServerMessageFormatter {
 
+    /** Classe utilitaire : pas d'instance. */
+    private ServerMessageFormatter() {
+    }
+
     /**
      * Formate une ligne reçue du serveur.
      *
@@ -38,22 +42,47 @@ final class ServerMessageFormatter {
         }
     }
 
+    /**
+     * Formate {@code JOINED <nbJoueurs>}.
+     *
+     * @param args arguments de la ligne
+     * @return le message de bienvenue dans le lobby
+     */
     private static String joined(String args) {
         int count = Integer.parseInt(args);
         return "Bienvenue dans le lobby ! " + players(count) + " connecté(s). "
                 + "Tapez 'start' pour lancer la partie (2 joueurs minimum).";
     }
 
+    /**
+     * Formate {@code PLAYER_JOINED <pseudo> <nbJoueurs>}.
+     *
+     * @param args arguments de la ligne
+     * @return le message annonçant l'arrivée d'un joueur
+     */
     private static String playerJoined(String args) {
         String[] fields = args.split(" ");
         return fields[0] + " a rejoint le lobby (" + players(Integer.parseInt(fields[1])) + ").";
     }
 
+    /**
+     * Formate {@code PLAYER_LEFT <pseudo> <nbJoueurs>}.
+     *
+     * @param args arguments de la ligne
+     * @return le message annonçant le départ d'un joueur
+     */
     private static String playerLeft(String args) {
         String[] fields = args.split(" ");
         return fields[0] + " a quitté la partie (" + players(Integer.parseInt(fields[1])) + " restant(s)).";
     }
 
+    /**
+     * Formate {@code QUESTION <n> <total> <texte>|<c1>|<c2>|<c3>|<c4>}.
+     *
+     * @param args arguments de la ligne
+     * @return la question et ses quatre choix numérotés, sur plusieurs lignes
+     * @throws IllegalArgumentException si la question n'a pas exactement quatre choix
+     */
     private static String question(String args) {
         String[] header = args.split(" ", 3);
         String[] fields = header[2].split("\\|");
@@ -70,6 +99,13 @@ final class ServerMessageFormatter {
         return text.append("\nVotre réponse (1-4) :").toString();
     }
 
+    /**
+     * Formate {@code RESULT <statut> <bonneReponse> <pointsGagnés> <total>}.
+     *
+     * @param args arguments de la ligne
+     * @return le résultat du joueur pour la question
+     * @throws IllegalArgumentException si le statut est inconnu
+     */
     private static String result(String args) {
         String[] fields = args.split(" ");
         String correct = fields[1];
@@ -83,6 +119,12 @@ final class ServerMessageFormatter {
         };
     }
 
+    /**
+     * Formate {@code TOP <rang> <nbJoueurs> <pseudo:score>...}.
+     *
+     * @param args arguments de la ligne
+     * @return la place du joueur suivie du podium
+     */
     private static String top(String args) {
         String[] fields = args.split(" ");
         int rank = Integer.parseInt(fields[0]);
@@ -93,12 +135,25 @@ final class ServerMessageFormatter {
         return ret.toString();
     }
 
+    /**
+     * Formate {@code END <pseudo:score>...}.
+     *
+     * @param args arguments de la ligne
+     * @return le podium final et l'invitation à rejouer
+     */
     private static String end(String args) {
         StringBuilder ret = new StringBuilder("\n=== Partie terminée ! Podium final ===");
         appendPodium(ret, args.split(" "), 0);
         return ret.append("\nRetour au lobby : tapez 'start' pour rejouer.").toString();
     }
 
+    /**
+     * Ajoute le podium au texte, une ligne par joueur.
+     *
+     * @param text   texte en cours de construction
+     * @param fields champs de la ligne, dont les entrées {@code pseudo:score}
+     * @param from   index du premier champ {@code pseudo:score}
+     */
     private static void appendPodium(StringBuilder text, String[] fields, int from) {
         for (int i = from; i < fields.length; i++) {
             int separator = fields[i].lastIndexOf(':');
@@ -109,6 +164,12 @@ final class ServerMessageFormatter {
         }
     }
 
+    /**
+     * Formate {@code ERROR <code> <description>} en message d'aide en français.
+     *
+     * @param args arguments de la ligne
+     * @return l'explication de l'erreur et ce que le joueur peut faire
+     */
     private static String error(String args) {
         String[] fields = args.split(" ", 2);
         int code = Integer.parseInt(fields[0]);
@@ -130,10 +191,22 @@ final class ServerMessageFormatter {
         };
     }
 
+    /**
+     * Accorde « joueur » avec un nombre.
+     *
+     * @param count nombre de joueurs
+     * @return par exemple {@code "1 joueur"} ou {@code "3 joueurs"}
+     */
     private static String players(int count) {
         return count + " joueur" + (count > 1 ? "s" : "");
     }
 
+    /**
+     * Affiche une ligne inattendue telle quelle.
+     *
+     * @param line ligne reçue
+     * @return la ligne précédée de {@code [serveur]}
+     */
     private static String raw(String line) {
         return "[serveur] " + line;
     }

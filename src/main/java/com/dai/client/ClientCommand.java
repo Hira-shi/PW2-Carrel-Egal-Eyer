@@ -25,6 +25,12 @@ public class ClientCommand implements Callable<Integer> {
     @CommandLine.Spec
     private CommandLine.Model.CommandSpec spec;
 
+    /**
+     * Crée la sous-commande avec les valeurs par défaut. Utilisé par picocli.
+     */
+    public ClientCommand() {
+    }
+
     /** Adresse ou nom d'hôte du serveur. */
     @CommandLine.Option(
             names = {"-H", "--host"},

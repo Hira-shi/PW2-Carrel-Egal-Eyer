@@ -51,11 +51,17 @@ public class QuizServer {
     /** Délai laissé aux handlers pour se terminer lors de l'arrêt du serveur, en secondes. */
     private static final int SHUTDOWN_GRACE_SECONDS = 3;
 
+    /** Port TCP d'écoute. */
     private final int port;
+    /** Délai de réponse accordé pour chaque question, en secondes. */
     private final int timeoutSeconds;
+    /** Nombre de threads du pool qui sert les clients. */
     private final int poolSize;
+    /** Partie partagée par tous les clients. */
     private final Game game;
+    /** Registre des clients connectés, indexés par identifiant de session. */
     private final Map<String, ClientHandler> clients = new ConcurrentHashMap<>();
+    /** Nombre de clients connectés, y compris ceux qui attendent un thread du pool. */
     private final AtomicInteger connectedClients = new AtomicInteger(0);
     /**
      * Timer des questions : un seul thread qui exécute une tâche après un délai, ici la clôture

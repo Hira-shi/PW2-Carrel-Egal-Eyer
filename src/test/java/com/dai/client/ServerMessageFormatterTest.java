@@ -6,12 +6,20 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Tests de {@link ServerMessageFormatter} : affichage lisible des messages du serveur. */
 class ServerMessageFormatterTest {
 
+    /**
+     * Formate une ligne du serveur.
+     *
+     * @param line ligne reçue
+     * @return le texte affiché
+     */
     private static String format(String line) {
         return ServerMessageFormatter.format(line);
     }
 
+    /** Chaque message serveur de la spécification a un affichage dédié. */
     @Test
     void formatsEveryServerMessageOfTheSpec() {
         String[] lines = {
@@ -35,6 +43,7 @@ class ServerMessageFormatterTest {
         }
     }
 
+    /** Une question affiche ses quatre choix numérotés. */
     @Test
     void questionShowsNumberedChoices() {
         String text = format("QUESTION 1 5 Capitale de la Suisse ?|Zurich|Berne|Genève|Lausanne");
@@ -43,6 +52,7 @@ class ServerMessageFormatterTest {
         assertTrue(text.contains("4) Lausanne"));
     }
 
+    /** {@code TOP} affiche la place du joueur et le podium. */
     @Test
     void topShowsRankAndPodium() {
         String text = format("TOP 1 3 Bob:1000 Alice:800 Chloe:0");
@@ -50,12 +60,14 @@ class ServerMessageFormatterTest {
         assertTrue(text.contains("2. Alice (800 points)"));
     }
 
+    /** Les erreurs sont traduites en messages d'aide en français. */
     @Test
     void errorsAreTranslated() {
         assertTrue(format("ERROR 3 Username already taken").contains("déjà pris"));
         assertTrue(format("ERROR 5 Not enough players to start").contains("2 joueurs"));
     }
 
+    /** Une ligne inattendue ou mal formée est affichée telle quelle, sans exception. */
     @Test
     void unexpectedLinesAreShownRawWithoutCrashing() {
         assertEquals("[serveur] HELLO", format("HELLO"));

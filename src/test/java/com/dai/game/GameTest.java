@@ -24,8 +24,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Tests de {@link Game} : machine à états, déroulement d'une partie, timeout et concurrence. */
 class GameTest {
 
+    /** {@code JOIN} inscrit le joueur et prévient les autres ; {@code THEMES} liste les thèmes triés. */
     @Test
     void joinAndThemes() {
         Game game = game("geo|Q1 ?|A|B|C|D|2", "culture|Q2 ?|A|B|C|D|1");
@@ -43,6 +45,7 @@ class GameTest {
         assertEquals("THEMES culture|geo", single(linesTo(alice.handle("THEMES"), alice.id())));
     }
 
+    /** Les erreurs d'état, de pseudo pris et de pseudo invalide sont renvoyées à l'appelant seul. */
     @Test
     void rejectsJoinErrorsInOrder() {
         Game game = game("geo|Q1 ?|A|B|C|D|1");
@@ -63,6 +66,7 @@ class GameTest {
                 single(linesTo(shorty.handle("JOIN ab"), shorty.id())));
     }
 
+    /** {@code START} exige deux joueurs, diffuse la première question et bloque les nouveaux {@code JOIN}. */
     @Test
     void startRequiresTwoPlayersAndBroadcastsFirstQuestion() {
         Game game = game("geo|Q1 ?|A|B|C|D|1");
@@ -89,6 +93,7 @@ class GameTest {
                 single(linesTo(late.handle("JOIN Charlie"), late.id())));
     }
 
+    /** Une réponse est enregistrée une seule fois et la question se clôt quand tous ont répondu. */
     @Test
     void answerRegistersRankAndClosesQuestionWhenAllAnswered() {
         Game game = game("geo|Q1 ?|A|B|C|D|2", "geo|Q2 ?|A|B|C|D|1");
@@ -119,6 +124,7 @@ class GameTest {
         assertEquals(IN_GAME, alice.state());
     }
 
+    /** Le timeout ignore un jeton périmé, envoie {@code RESULT TIMEOUT} et passe à la question suivante. */
     @Test
     void timeoutUsesTokenAndAdvancesToNextQuestion() {
         Game game = game("geo|Q1 ?|A|B|C|D|2", "geo|Q2 ?|A|B|C|D|1");
@@ -141,6 +147,7 @@ class GameTest {
         assertTrue(game.closeCurrentQuestion(token).deliveries().isEmpty());
     }
 
+    /** {@code QUIT} retire le joueur et clôt la question s'il était le dernier attendu. */
     @Test
     void quitRemovesPlayerAndClosesQuestionWhenLastAnswerWasExpected() {
         Game game = game("geo|Q1 ?|A|B|C|D|2", "geo|Q2 ?|A|B|C|D|1");
@@ -165,6 +172,7 @@ class GameTest {
         assertEquals(Set.of(alice.id()), game.identifiedSessionIds());
     }
 
+    /** {@code END} ramène les joueurs au lobby, et une nouvelle partie repart de scores nuls. */
     @Test
     void endReturnsToLobbyAndScoresRestart() {
         Game game = game("geo|Q1 ?|A|B|C|D|1");
@@ -187,6 +195,7 @@ class GameTest {
         assertTrue(hasStarting(linesTo(secondEnd, alice.id()), "RESULT WRONG 1 0 0"));
     }
 
+    /** Deux bonnes réponses simultanées obtiennent des rangs distincts (1000 et 800 points). */
     @Test
     void concurrentAnswersGetDistinctRanks() throws Exception {
         Game game = game("geo|Q1 ?|A|B|C|D|1");
@@ -223,6 +232,12 @@ class GameTest {
         }
     }
 
+    /**
+     * Crée une partie sur une banque construite à partir de lignes, avec un tirage reproductible.
+     *
+     * @param lines lignes du fichier de questions
+     * @return la partie
+     */
     private static Game game(String... lines) {
         String content = String.join("\n", lines);
         QuestionBank bank = QuestionBank.load(
@@ -230,6 +245,12 @@ class GameTest {
         return new Game(bank);
     }
 
+    /**
+     * Retourne la bonne réponse d'une question de test d'après son énoncé.
+     *
+     * @param questionLine ligne {@code QUESTION} reçue
+     * @return le numéro de la bonne réponse
+     */
     private static int correctChoiceOf(String questionLine) {
         if (questionLine.contains("Q1 ?")) {
             return 2;
@@ -240,6 +261,13 @@ class GameTest {
         throw new IllegalArgumentException("Question inattendue : " + questionLine);
     }
 
+    /**
+     * Retourne les lignes d'un résultat destinées à une session.
+     *
+     * @param outcome   résultat à inspecter
+     * @param sessionId session destinataire
+     * @return les lignes, dans l'ordre
+     */
     private static List<String> linesTo(Outcome outcome, String sessionId) {
         return outcome.deliveries().stream()
                 .filter(delivery -> delivery.getRecipients().contains(sessionId))
@@ -247,10 +275,23 @@ class GameTest {
                 .toList();
     }
 
+    /**
+     * Indique si une des lignes commence par un préfixe.
+     *
+     * @param lines  lignes à inspecter
+     * @param prefix préfixe recherché
+     * @return {@code true} si une ligne commence par {@code prefix}
+     */
     private static boolean hasStarting(List<String> lines, String prefix) {
         return lines.stream().anyMatch(line -> line.startsWith(prefix));
     }
 
+    /**
+     * Vérifie qu'il y a exactement une ligne et la retourne.
+     *
+     * @param lines lignes à inspecter
+     * @return l'unique ligne
+     */
     private static String single(List<String> lines) {
         assertEquals(1, lines.size(), () -> "Lignes inattendues : " + lines);
         return lines.get(0);

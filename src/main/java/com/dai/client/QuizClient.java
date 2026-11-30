@@ -41,10 +41,17 @@ public class QuizClient {
 
     /** Délai d'attente du {@code BYE} du serveur après un {@code QUIT}, en millisecondes. */
     private static final int QUIT_TIMEOUT_MS = 2000;
+    /** Invite de saisie affichée au joueur. */
     private static final String PROMPT = "> ";
 
+    /** Adresse ou nom d'hôte du serveur. */
     private final String host;
+    /** Port TCP du serveur. */
     private final int port;
+    /**
+     * Saisies en attente de traitement par le REPL. Alimentée par le thread clavier, et par le
+     * thread d'écoute pour réveiller le REPL quand la connexion est perdue.
+     */
     private final BlockingQueue<String> inputs = new LinkedBlockingQueue<>();
 
     /** {@code true} entre {@code QUESTION} et {@code RESULT}, pour autoriser le raccourci 1 à 4. */
