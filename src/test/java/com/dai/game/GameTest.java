@@ -27,6 +27,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Tests de {@link Game} : machine à états, déroulement d'une partie, timeout et concurrence. */
 class GameTest {
 
+    /** Erreur d'état renvoyée par le serveur. */
+    private static final String ERROR_2 = "ERROR 2 Command not allowed in current state";
+    /** Erreur renvoyée quand une partie est déjà en cours. */
+    private static final String ERROR_8 = "ERROR 8 Game already in progress";
+
     /** {@code JOIN} inscrit le joueur et prévient les autres ; {@code THEMES} liste les thèmes triés. */
     @Test
     void joinAndThemes() {
@@ -91,6 +96,43 @@ class GameTest {
         Session late = new Session(game);
         assertEquals("ERROR 8 Game already in progress",
                 single(linesTo(late.handle("JOIN Charlie"), late.id())));
+    }
+
+    /**
+     * L'état de la session est vérifié avant la validité des paramètres (section 7.2) : un
+     * paramètre invalide envoyé dans le mauvais état reçoit l'erreur d'état, pas l'erreur de format.
+     */
+    @Test
+    void checksSessionStateBeforeParameters() {
+        Game game = game("geo|Q1 ?|A|B|C|D|1", "geo|Q2 ?|A|B|C|D|1");
+        Session alice = new Session(game);
+
+        assertEquals(ERROR_2, single(linesTo(alice.handle("START !x"), alice.id())));
+        assertEquals(ERROR_2, single(linesTo(alice.handle("ANSWER 9"), alice.id())));
+
+        alice.handle("JOIN Alice");
+        assertEquals(ERROR_2, single(linesTo(alice.handle("JOIN a!"), alice.id())));
+        assertEquals(ERROR_2, single(linesTo(alice.handle("ANSWER 9"), alice.id())));
+        assertEquals("ERROR 5 Not enough players to start",
+                single(linesTo(alice.handle("START !x"), alice.id())));
+
+        Session bob = new Session(game);
+        bob.handle("JOIN Bob");
+        assertEquals("ERROR 9 Unknown theme", single(linesTo(alice.handle("START !x"), alice.id())));
+        alice.handle("START");
+
+        assertEquals(ERROR_8, single(linesTo(alice.handle("START !x"), alice.id())));
+        assertEquals(ERROR_2, single(linesTo(alice.handle("JOIN Bobby"), alice.id())));
+        assertEquals("ERROR 6 Invalid answer choice", single(linesTo(alice.handle("ANSWER 9"), alice.id())));
+        assertEquals("ERROR 6 Invalid answer choice", single(linesTo(alice.handle("ANSWER 01"), alice.id())));
+        assertEquals("ERROR 6 Invalid answer choice", single(linesTo(alice.handle("ANSWER x"), alice.id())));
+        assertEquals("ANSWER_OK", single(linesTo(alice.handle("ANSWER 1"), alice.id())));
+        assertEquals("ERROR 7 Already answered this question",
+                single(linesTo(alice.handle("ANSWER 9"), alice.id())));
+
+        Session late = new Session(game);
+        assertEquals(ERROR_2, single(linesTo(late.handle("START"), late.id())));
+        assertEquals(ERROR_8, single(linesTo(late.handle("JOIN a!"), late.id())));
     }
 
     /** Une réponse est enregistrée une seule fois et la question se clôt quand tous ont répondu. */

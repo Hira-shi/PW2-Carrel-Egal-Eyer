@@ -317,6 +317,7 @@ public final class Game {
      * @return {@code JOINED} pour l'appelant et {@code PLAYER_JOINED} pour les autres, ou une erreur
      */
     private Outcome handleJoin(String sessionId, SessionState state, String username) {
+        // Ordre de la section 7.2 : état de la session, état de la partie, puis paramètres.
         if (state != SessionState.CONNECTED) {
             return toCaller(sessionId, COMMAND_NOT_ALLOWED.line());
         }
@@ -364,6 +365,7 @@ public final class Game {
      * @return la première {@code QUESTION} pour tous les joueurs, ou une erreur
      */
     private Outcome handleStart(String sessionId, SessionState state, String theme) {
+        // Ordre de la section 7.2 : état de la session, état de la partie, puis paramètres.
         if (state == SessionState.CONNECTED) {
             return toCaller(sessionId, COMMAND_NOT_ALLOWED.line());
         }

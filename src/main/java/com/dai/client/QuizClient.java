@@ -16,9 +16,15 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * Client du quiz : se connecte au serveur et propose un REPL au joueur.
  *
+ * <p>Le client ne réinterprète rien : chaque ligne tapée est envoyée telle quelle au serveur,
+ * et chaque ligne reçue du serveur est affichée telle quelle. Les commandes et les réponses
+ * sont donc exactement celles de {@code docs/PROTOCOL.md} ({@code JOIN Alice}, {@code ANSWER 2},
+ * {@code QUESTION ...}, {@code ERROR 2 ...}), et c'est le serveur qui valide toutes les
+ * commandes.</p>
+ *
  * <p>Le client utilise trois threads :</p>
  * <ul>
- *     <li>le thread principal traduit les saisies en commandes du protocole et les envoie ;</li>
+ *     <li>le thread principal envoie au serveur les lignes tapées par le joueur ;</li>
  *     <li>un thread d'écoute affiche les messages poussés par le serveur dès qu'ils arrivent ;</li>
  *     <li>un thread clavier lit le terminal et met chaque ligne tapée dans une file.</li>
  * </ul>
@@ -41,6 +47,8 @@ public class QuizClient {
 
     /** Délai d'attente du {@code BYE} du serveur après un {@code QUIT}, en millisecondes. */
     private static final int QUIT_TIMEOUT_MS = 2000;
+    /** Commande du protocole qui termine la session. */
+    private static final String QUIT = "QUIT";
     /** Invite de saisie affichée au joueur. */
     private static final String PROMPT = "> ";
 
@@ -54,8 +62,6 @@ public class QuizClient {
      */
     private final BlockingQueue<String> inputs = new LinkedBlockingQueue<>();
 
-    /** {@code true} entre {@code QUESTION} et {@code RESULT}, pour autoriser le raccourci 1 à 4. */
-    private final AtomicBoolean inQuestion = new AtomicBoolean(false);
     /** {@code true} quand le joueur a demandé à quitter. */
     private final AtomicBoolean quitting = new AtomicBoolean(false);
     /** {@code true} quand la connexion a été perdue sans que le joueur ait quitté. */
@@ -86,7 +92,8 @@ public class QuizClient {
              BufferedWriter out = new BufferedWriter(
                      new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8))) {
 
-            print("Connecté au serveur " + host + ":" + port + ". Tapez 'HELP' pour la liste des commandes.");
+            print("Connecté au serveur " + host + ":" + port
+                    + ". Tapez les commandes du protocole (JOIN <pseudo>, THEMES, START [theme], ANSWER <1-4>, QUIT).");
 
             Thread listener = Thread.ofPlatform().name("listener").start(() -> listen(in));
             Thread.ofPlatform().daemon().name("keyboard").start(this::readKeyboard);
@@ -112,8 +119,10 @@ public class QuizClient {
     }
 
     /**
-     * Boucle du REPL : traduit chaque saisie et l'envoie au serveur, jusqu'à {@code quit}
-     * ou la perte de la connexion.
+     * Boucle du REPL : envoie chaque saisie telle quelle au serveur, jusqu'à {@code QUIT}
+     * ou la perte de la connexion. Seule la ligne exacte {@code QUIT} termine le REPL : une
+     * variante mal formée ({@code QUIT now}, {@code quit}) est envoyée au serveur, qui répond
+     * {@code ERROR 1}.
      *
      * @param out flux d'écriture vers le serveur
      * @throws IOException          si l'envoi au serveur échoue
@@ -125,27 +134,21 @@ public class QuizClient {
             if (connectionLost.get()) {
                 return;
             }
-            InputTranslator.Translation translation = InputTranslator.translate(input, inQuestion.get());
-            if (translation.getMessage() != null) {
-                print(translation.getMessage());
-            } else if (translation.getToSend() == null) {
-                prompt();
+            boolean quit = input.equals(QUIT);
+            if (quit) {
+                quitting.set(true);
             }
-            if (translation.getToSend() != null) {
-                if (translation.isQuit()) {
-                    quitting.set(true);
-                }
-                out.write(translation.getToSend() + "\n");
-                out.flush();
-            }
-            if (translation.isQuit()) {
+            out.write(input + "\n");
+            out.flush();
+            if (quit) {
                 return;
             }
         }
     }
 
     /**
-     * Boucle du thread d'écoute : affiche chaque message du serveur dès qu'il arrive.
+     * Boucle du thread d'écoute : affiche chaque message du serveur, sans le modifier, dès
+     * qu'il arrive.
      * Si la connexion se ferme sans que le joueur ait quitté, prévient le joueur et réveille
      * le REPL pour qu'il se termine.
      *
@@ -155,12 +158,7 @@ public class QuizClient {
         try {
             String line;
             while ((line = in.readLine()) != null) {
-                if (line.startsWith("QUESTION ")) {
-                    inQuestion.set(true);
-                } else if (line.startsWith("RESULT ") || line.startsWith("END")) {
-                    inQuestion.set(false);
-                }
-                print(ServerMessageFormatter.format(line));
+                print(line);
                 if (line.equals("BYE")) {
                     return;
                 }
@@ -177,7 +175,7 @@ public class QuizClient {
 
     /**
      * Boucle du thread clavier : met chaque ligne tapée dans la file des saisies.
-     * La fin de l'entrée standard (Ctrl+D) est traitée comme {@code quit}.
+     * La fin de l'entrée standard (Ctrl+D) est traitée comme la commande {@code QUIT}.
      */
     private void readKeyboard() {
         BufferedReader keyboard = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
@@ -189,7 +187,7 @@ public class QuizClient {
         } catch (IOException e) {
             // Entrée standard illisible : on quitte comme sur Ctrl+D.
         }
-        inputs.offer("quit");
+        inputs.offer(QUIT);
     }
 
     /**
@@ -200,12 +198,6 @@ public class QuizClient {
      */
     private synchronized void print(String text) {
         System.out.print("\r" + text + "\n" + PROMPT);
-        System.out.flush();
-    }
-
-    /** Réaffiche seulement l'invite de saisie. */
-    private synchronized void prompt() {
-        System.out.print(PROMPT);
         System.out.flush();
     }
 }
