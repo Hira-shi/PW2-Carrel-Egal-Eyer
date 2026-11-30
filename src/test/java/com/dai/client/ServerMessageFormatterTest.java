@@ -63,8 +63,8 @@ class ServerMessageFormatterTest {
     /** Les erreurs sont traduites en messages d'aide en français. */
     @Test
     void errorsAreTranslated() {
-        assertTrue(format("ERROR 3 Username already taken").contains("déjà pris"));
-        assertTrue(format("ERROR 5 Not enough players to start").contains("2 joueurs"));
+        assertEquals("ERROR 3 Username already taken", format("ERROR 3 Username already taken"));
+        assertEquals("ERROR 5 Not enough players to start", format("ERROR 5 Not enough players to start"));
     }
 
     /** Une ligne inattendue ou mal formée est affichée telle quelle, sans exception. */

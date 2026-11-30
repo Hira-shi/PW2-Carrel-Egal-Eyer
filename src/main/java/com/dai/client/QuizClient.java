@@ -86,7 +86,7 @@ public class QuizClient {
              BufferedWriter out = new BufferedWriter(
                      new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8))) {
 
-            print("Connecté au serveur " + host + ":" + port + ". Tapez 'help' pour la liste des commandes.");
+            print("Connecté au serveur " + host + ":" + port + ". Tapez 'HELP' pour la liste des commandes.");
 
             Thread listener = Thread.ofPlatform().name("listener").start(() -> listen(in));
             Thread.ofPlatform().daemon().name("keyboard").start(this::readKeyboard);

@@ -79,10 +79,11 @@ public class Command {
     /**
      * Crée une commande {@code ANSWER}.
      *
-     * @param choice numéro de la réponse choisie
+     * @param choice numéro de la réponse choisie, ou {@code null} si la valeur reçue n'est pas un
+     *               entier (le jeu répond alors {@code ERROR 6})
      * @return la commande
      */
-    public static Command answer(int choice) {
+    public static Command answer(Integer choice) {
         return new Command(Type.ANSWER, null, choice);
     }
 

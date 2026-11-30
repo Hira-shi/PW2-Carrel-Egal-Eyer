@@ -23,18 +23,18 @@ class InputTranslatorTest {
     /** Chaque commande du REPL est traduite en sa ligne du protocole. */
     @Test
     void translatesReplCommandsToProtocol() {
-        assertEquals("JOIN Alice", sent("join Alice"));
-        assertEquals("THEMES", sent("themes"));
-        assertEquals("START", sent("start"));
+        assertEquals("JOIN Alice", sent("JOIN Alice"));
+        assertEquals("THEMES", sent("THEMES"));
+        assertEquals("START", sent("START"));
         assertEquals("START geo", sent("START Geo"));
-        assertEquals("ANSWER 3", sent("answer 3"));
-        assertEquals("QUIT", sent("quit"));
+        assertEquals("ANSWER 3", sent("ANSWER 3"));
+        assertEquals("QUIT", sent("QUIT"));
     }
 
     /** Les espaces en trop dans la saisie sont tolérés. */
     @Test
     void toleratesExtraSpaces() {
-        assertEquals("JOIN Alice", sent("   join    Alice  "));
+        assertEquals("JOIN Alice", sent("   JOIN    Alice  "));
     }
 
     /** Le raccourci {@code 1} à {@code 4} n'envoie une réponse que pendant une question. */
@@ -49,19 +49,18 @@ class InputTranslatorTest {
     /** Une saisie invalide affiche une aide locale et n'est pas envoyée. */
     @Test
     void invalidInputIsNotSent() {
-        for (String input : new String[]{"hello", "join", "join a!", "join Alice Bob", "answer 9",
-                "answer", "start a b", "themes x"}) {
+        for (String input : new String[]{"hello", "JOIN", "JOIN a!", "JOIN Alice Bob", "ANSWER 9",
+                "ANSWER", "START a b", "THEMES x"}) {
             InputTranslator.Translation translation = InputTranslator.translate(input, true);
             assertNull(translation.getToSend(), input);
             assertNotNull(translation.getMessage(), input);
         }
     }
 
-    /** {@code quit} et {@code exit} demandent à quitter. */
+    /** {@code QUIT} demande à quitter. */
     @Test
     void quitFlagIsSet() {
-        assertTrue(InputTranslator.translate("quit", false).isQuit());
-        assertTrue(InputTranslator.translate("exit", false).isQuit());
+        assertTrue(InputTranslator.translate("QUIT", false).isQuit());
     }
 
     /** Une saisie vide n'envoie et n'affiche rien. */

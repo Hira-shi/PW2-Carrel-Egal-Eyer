@@ -9,7 +9,6 @@ import static com.dai.protocol.Command.Type.START;
 import static com.dai.protocol.Command.Type.THEMES;
 import static com.dai.protocol.ErrorCode.EMPTY_LINE;
 import static com.dai.protocol.ErrorCode.INVALID_ANSWER;
-import static com.dai.protocol.ErrorCode.INVALID_USERNAME;
 import static com.dai.protocol.ErrorCode.LINE_TOO_LONG;
 import static com.dai.protocol.ErrorCode.MALFORMED_SYNTAX;
 import static com.dai.protocol.ErrorCode.UNKNOWN_COMMAND;
@@ -34,14 +33,6 @@ class MessageParserTest {
         assertEquals(JOIN, command.getType());
         assertEquals("Alice", command.getArgument());
         assertNull(command.getChoice());
-    }
-
-    /** Un pseudo au mauvais format produit {@code INVALID_USERNAME}. */
-    @Test
-    void rejectsInvalidUsername() {
-        assertEquals(INVALID_USERNAME, error("JOIN a!"));
-        assertEquals(INVALID_USERNAME, error("JOIN ab"));
-        assertEquals(INVALID_USERNAME, error("JOIN CestUnPseudoTropLong"));
     }
 
     /** Une commande inconnue ou une ligne vide produit l'erreur correspondante. */
@@ -83,19 +74,15 @@ class MessageParserTest {
         assertEquals("geo", geo.getArgument());
 
         assertEquals(MALFORMED_SYNTAX, error("START geo europe"));
-        assertEquals(UNKNOWN_THEME, error("START café"));
     }
 
-    /** {@code ANSWER} n'accepte qu'un nombre entre 1 et 4. */
+    /** {@code ANSWER} attend exactement un argument. */
     @Test
     void parsesAnswerRange() {
         Command answer = command("ANSWER 2");
         assertEquals(ANSWER, answer.getType());
         assertEquals(2, answer.getChoice().intValue());
 
-        assertEquals(INVALID_ANSWER, error("ANSWER 9"));
-        assertEquals(INVALID_ANSWER, error("ANSWER 0"));
-        assertEquals(INVALID_ANSWER, error("ANSWER x"));
         assertEquals(MALFORMED_SYNTAX, error("ANSWER 1 2"));
     }
 

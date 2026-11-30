@@ -317,11 +317,11 @@ public final class Game {
      * @return {@code JOINED} pour l'appelant et {@code PLAYER_JOINED} pour les autres, ou une erreur
      */
     private Outcome handleJoin(String sessionId, SessionState state, String username) {
-        if (phase == Phase.IN_GAME) {
-            return toCaller(sessionId, GAME_IN_PROGRESS.line());
-        }
         if (state != SessionState.CONNECTED) {
             return toCaller(sessionId, COMMAND_NOT_ALLOWED.line());
+        }
+        if (phase == Phase.IN_GAME) {
+            return toCaller(sessionId, GAME_IN_PROGRESS.line());
         }
         if (username == null || !USERNAME_PATTERN.matcher(username).matches()) {
             return toCaller(sessionId, INVALID_USERNAME.line());
@@ -364,11 +364,11 @@ public final class Game {
      * @return la première {@code QUESTION} pour tous les joueurs, ou une erreur
      */
     private Outcome handleStart(String sessionId, SessionState state, String theme) {
-        if (phase == Phase.IN_GAME) {
-            return toCaller(sessionId, GAME_IN_PROGRESS.line());
-        }
-        if (state != SessionState.LOBBY) {
+        if (state == SessionState.CONNECTED) {
             return toCaller(sessionId, COMMAND_NOT_ALLOWED.line());
+        }
+        if (phase == Phase.IN_GAME || state != SessionState.LOBBY) {
+            return toCaller(sessionId, GAME_IN_PROGRESS.line());
         }
         if (players.size() < 2) {
             return toCaller(sessionId, NOT_ENOUGH_PLAYERS.line());

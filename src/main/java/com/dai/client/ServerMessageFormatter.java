@@ -34,7 +34,7 @@ final class ServerMessageFormatter {
                 case "TOP" -> top(args);
                 case "END" -> end(args);
                 case "BYE" -> "Au revoir !";
-                case "ERROR" -> error(args);
+                case "ERROR" -> line;
                 default -> raw(line);
             };
         } catch (RuntimeException e) {
@@ -51,7 +51,7 @@ final class ServerMessageFormatter {
     private static String joined(String args) {
         int count = Integer.parseInt(args);
         return "Bienvenue dans le lobby ! " + players(count) + " connecté(s). "
-                + "Tapez 'start' pour lancer la partie (2 joueurs minimum).";
+                + "Tapez 'START' pour lancer la partie (2 joueurs minimum).";
     }
 
     /**
@@ -144,7 +144,7 @@ final class ServerMessageFormatter {
     private static String end(String args) {
         StringBuilder ret = new StringBuilder("\n=== Partie terminée ! Podium final ===");
         appendPodium(ret, args.split(" "), 0);
-        return ret.append("\nRetour au lobby : tapez 'start' pour rejouer.").toString();
+        return ret.append("\nRetour au lobby : tapez 'START' pour rejouer.").toString();
     }
 
     /**
@@ -162,33 +162,6 @@ final class ServerMessageFormatter {
             text.append("\n  ").append(i - from + 1).append(". ").append(username)
                     .append(" (").append(score).append(" points)");
         }
-    }
-
-    /**
-     * Formate {@code ERROR <code> <description>} en message d'aide en français.
-     *
-     * @param args arguments de la ligne
-     * @return l'explication de l'erreur et ce que le joueur peut faire
-     */
-    private static String error(String args) {
-        String[] fields = args.split(" ", 2);
-        int code = Integer.parseInt(fields[0]);
-        String description = fields.length > 1 ? fields[1] : "";
-        return "Erreur : " + switch (code) {
-            case 1 -> description.equals("Line too long")
-                    ? "message trop long (1024 octets maximum)."
-                    : "commande mal formée (" + description + "). Tapez 'help' pour la syntaxe.";
-            case 2 -> "cette commande n'est pas possible maintenant (rejoignez d'abord le lobby avec 'join',"
-                    + " ou attendez la question).";
-            case 3 -> "ce pseudo est déjà pris, choisissez-en un autre avec 'join <pseudo>'.";
-            case 4 -> "pseudo invalide : 3 à 12 lettres non accentuées ou chiffres.";
-            case 5 -> "il faut au moins 2 joueurs dans le lobby pour lancer la partie.";
-            case 6 -> "réponse invalide : tapez un nombre entre 1 et 4.";
-            case 7 -> "vous avez déjà répondu à cette question, attendez le résultat.";
-            case 8 -> "une partie est déjà en cours, attendez qu'elle se termine.";
-            case 9 -> "thème inconnu : tapez 'themes' pour voir la liste.";
-            default -> description;
-        };
     }
 
     /**
