@@ -12,8 +12,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Tests de {@link QuestionBank} : chargement du fichier, validation et tirage des questions. */
 class QuestionBankTest {
 
+    /** La banque par défaut se charge depuis le classpath et contient des thèmes. */
     @Test
     void loadsDefaultBankWithThemes() {
         QuestionBank bank = QuestionBank.load();
@@ -24,6 +26,7 @@ class QuestionBankTest {
         assertFalse(bank.hasTheme("cuisine"));
     }
 
+    /** Une ligne {@code theme|texte|c1|c2|c3|c4|bonneReponse} est lue champ par champ. */
     @Test
     void parsesConfiguredFormat() {
         QuestionBank bank = bank(
@@ -39,6 +42,7 @@ class QuestionBankTest {
         assertEquals(2, question.getCorrectChoice());
     }
 
+    /** Les thèmes sont mis en minuscules et la recherche ignore la casse. */
     @Test
     void normalizesBankThemesToLowerCase() {
         QuestionBank bank = bank("GEO|Question ?|A|B|C|D|1");
@@ -46,6 +50,7 @@ class QuestionBankTest {
         assertTrue(bank.hasTheme("Geo"));
     }
 
+    /** Une ligne mal formée ou un fichier vide fait échouer le chargement. */
     @Test
     void rejectsInvalidLines() {
         assertThrows(IllegalArgumentException.class, () -> bank("geo|Question ?|A|B|C|1"));
@@ -55,6 +60,7 @@ class QuestionBankTest {
         assertThrows(IllegalArgumentException.class, () -> bank(""));
     }
 
+    /** Le tirage filtre par thème et renvoie moins de questions si le thème n'en a pas assez. */
     @Test
     void selectsQuestionsByThemeWithFallback() {
         QuestionBank bank = bank(
@@ -72,6 +78,12 @@ class QuestionBankTest {
         assertTrue(bank.select("cuisine", 5, new Random(0)).isEmpty());
     }
 
+    /**
+     * Charge une banque depuis des lignes de texte.
+     *
+     * @param lines lignes du fichier de questions
+     * @return la banque chargée
+     */
     private QuestionBank bank(String... lines) {
         String content = String.join("\n", lines);
         return QuestionBank.load(new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8)));

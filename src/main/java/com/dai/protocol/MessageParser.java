@@ -19,8 +19,33 @@ import static com.dai.protocol.ProtocolConstants.MIN_CHOICE;
 import static com.dai.protocol.ProtocolConstants.THEME_PATTERN;
 import static com.dai.protocol.ProtocolConstants.USERNAME_PATTERN;
 
+/**
+ * Analyse une ligne envoyée par un client et la transforme en {@link Command}.
+ *
+ * <p>L'analyse est purement syntaxique : elle vérifie le nom de la commande, le nombre
+ * d'arguments et leur format, mais pas si la commande est permise dans l'état courant de la
+ * partie (c'est le rôle de {@link com.dai.game.Game}). Les noms de commandes sont sensibles à la
+ * casse et les arguments sont séparés par exactement un espace.</p>
+ *
+ * <p>Cette classe est sans état : une même instance peut être partagée entre threads.</p>
+ */
 public final class MessageParser {
 
+    /**
+     * Crée un analyseur de messages.
+     */
+    public MessageParser() {
+    }
+
+    /**
+     * Analyse une ligne reçue d'un client.
+     *
+     * <p>Un éventuel {@code \r} final est retiré avant l'analyse.</p>
+     *
+     * @param line ligne reçue, sans le {@code \n}
+     * @return la commande reconnue, ou l'erreur du protocole à renvoyer au client
+     * @throws NullPointerException si {@code line} est {@code null}
+     */
     public ParseResult parse(String line) {
         Objects.requireNonNull(line, "line");
 
@@ -49,6 +74,12 @@ public final class MessageParser {
         };
     }
 
+    /**
+     * Analyse une commande {@code JOIN <pseudo>}.
+     *
+     * @param parts mots de la ligne, le premier étant {@code JOIN}
+     * @return la commande, ou {@link ErrorCode#MALFORMED_SYNTAX} / {@link ErrorCode#INVALID_USERNAME}
+     */
     private ParseResult parseJoin(String[] parts) {
         if (parts.length != 2) {
             return failure(MALFORMED_SYNTAX);
@@ -59,6 +90,12 @@ public final class MessageParser {
         return success(Command.join(parts[1]));
     }
 
+    /**
+     * Analyse une commande {@code START [theme]}. Le thème est mis en minuscules.
+     *
+     * @param parts mots de la ligne, le premier étant {@code START}
+     * @return la commande, ou {@link ErrorCode#MALFORMED_SYNTAX} / {@link ErrorCode#UNKNOWN_THEME}
+     */
     private ParseResult parseStart(String[] parts) {
         if (parts.length > 2) {
             return failure(MALFORMED_SYNTAX);
@@ -74,6 +111,12 @@ public final class MessageParser {
         return success(Command.start(theme));
     }
 
+    /**
+     * Analyse une commande {@code ANSWER <choix>}.
+     *
+     * @param parts mots de la ligne, le premier étant {@code ANSWER}
+     * @return la commande, ou {@link ErrorCode#MALFORMED_SYNTAX} / {@link ErrorCode#INVALID_ANSWER}
+     */
     private ParseResult parseAnswer(String[] parts) {
         if (parts.length != 2) {
             return failure(MALFORMED_SYNTAX);

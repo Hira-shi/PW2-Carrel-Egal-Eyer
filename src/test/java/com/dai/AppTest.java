@@ -5,12 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 /**
- * Unit test for simple App.
+ * Test minimal généré par l'archétype Maven, qui vérifie que JUnit est bien configuré.
  */
 public class AppTest {
 
     /**
-     * Rigorous Test :-)
+     * Vérifie que l'exécution des tests fonctionne.
      */
     @Test
     public void shouldAnswerWithTrue() {

@@ -50,8 +50,11 @@ public class ClientHandler implements Runnable {
      */
     private static final String STOP = "";
 
+    /** Socket de la connexion avec le client. */
     private final Socket socket;
+    /** Serveur qui a accepté la connexion et qui livre les messages. */
     private final QuizServer server;
+    /** File des lignes à envoyer au client, vidée par le thread d'écriture. */
     private final BlockingQueue<String> outgoing = new LinkedBlockingQueue<>();
 
     /**

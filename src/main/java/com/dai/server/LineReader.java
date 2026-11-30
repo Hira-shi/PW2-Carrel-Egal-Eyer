@@ -34,8 +34,11 @@ import java.nio.charset.StandardCharsets;
  */
 final class LineReader {
 
+    /** Flux d'entrée du client. */
     private final InputStream in;
+    /** Taille maximale d'une ligne, {@code \n} compris. */
     private final int maxBytes;
+    /** {@code true} pendant qu'on ignore la fin d'une ligne trop longue déjà signalée. */
     private boolean skipping;
 
     /**
@@ -107,7 +110,9 @@ final class LineReader {
      */
     static final class Line {
 
+        /** Texte de la ligne, sans le {@code \n}, ou {@code null} en cas d'erreur. */
         private final String text;
+        /** Erreur à renvoyer au client, ou {@code null} si la ligne est valide. */
         private final ErrorCode error;
 
         /**
