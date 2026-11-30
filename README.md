@@ -66,7 +66,12 @@ java -jar target/app.jar --help
 java -jar target/app.jar server
 ```
 
-Afficher les options du serveur :
+Options disponibles :
+
+- `-p`, `--port <port>` : port TCP d'écoute (défaut : `6655`)
+- `-q`, `--questions <n>` : nombre de questions par partie (défaut : `5`)
+- `-t`, `--timeout <sec>` : délai de réponse par question en secondes (défaut : `20`)
+- `--pool-size <n>` : nombre de threads du pool client (défaut : `10`)
 
 ```bash
 java -jar target/app.jar server --help
@@ -86,8 +91,10 @@ Afficher les options du client :
 java -jar target/app.jar client --help
 ```
 
-> **TODO :** documenter les options picocli du serveur et du client (hôte, port, etc.)
-> et ajouter un exemple complet lorsqu'elles seront implémentées.
+Options disponibles :
+
+- `-H`, `--host <hote>` : adresse ou nom d'hôte du serveur (défaut : `localhost`)
+- `-p`, `--port <port>` : port TCP du serveur (défaut : `6655`)
 
 ## Lancer avec Docker
 
@@ -121,23 +128,27 @@ docker run --rm -it --add-host=host.docker.internal:host-gateway ghcr.io/px55avd
 
 *(Pour vous connecter à un serveur sur une autre machine du réseau, remplacez `host.docker.internal` par son adresse IP et ajoutez `--port <port>` si le port par défaut `6655` a été modifié.)*
 
-## Construire et publication l'image
+## Construire et publier l'image
 
 ```bash
 # 1. Cloner le dépôt et compiler le JAR
-git clone [https://github.com/Hira-shi/PW2-Carrel-Egal-Eyer.git](https://github.com/Hira-shi/PW2-Carrel-Egal-Eyer.git)
+git clone https://github.com/Hira-shi/PW2-Carrel-Egal-Eyer.git
 cd PW2-Carrel-Egal-Eyer
 ./mvnw clean package
 
-# 2. Construire et taguer l'image Docker
-docker build -t ghcr.io/px55avd/pw2-carrel-egal-eyer:latest .
-
-# 3. Se connecter à GitHub Container Registry (Personal Access Token avec write:packages)
+# 2. Se connecter à GitHub Container Registry (Personal Access Token avec write:packages)
 echo "$GITHUB_TOKEN" | docker login ghcr.io -u px55avd --password-stdin
 
-# 4. Publier l'image sur GHCR
-docker push ghcr.io/px55avd/pw2-carrel-egal-eyer:latest
+# 3. Construire l'image multi-architecture et publier l'image sur GHCR
+docker buildx build --platform linux/amd64,linux/arm64 \
+  -t ghcr.io/px55avd/pw2-carrel-egal-eyer:latest --push .
 ```
+
+> **Note (Linux sans builder multi-architecture) :** La commande `docker buildx` ci-dessus fonctionne directement avec Docker Desktop (macOS/Windows). Sur une installation Linux standard, créez d'abord un builder (`docker buildx create --use`) ou utilisez les commandes classiques mono-architecture :
+> ```bash
+> docker build -t ghcr.io/px55avd/pw2-carrel-egal-eyer:latest .
+> docker push ghcr.io/px55avd/pw2-carrel-egal-eyer:latest
+> ```
 
 ## Lancer les tests
 
@@ -170,19 +181,21 @@ sert à produire un JAR exécutable contenant les dépendances nécessaires.
 - [Cours DAI, chapitre 09 : concurrence réseau](https://heigvd-dai-26.github.io/chapters/09-network-concurrency.html) : `ExecutorService` à taille fixe, `ClientHandler implements Runnable`, threads virtuels, `ConcurrentHashMap`, `AtomicInteger` et `AtomicBoolean`, utilisés dans `QuizServer`, `ClientHandler` et `QuizClient`
 - Documentation Java : [`ScheduledExecutorService`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ScheduledExecutorService.html) (timer de question), [`BlockingQueue`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/BlockingQueue.html) (file sortante par client), [`CharsetDecoder`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/charset/CharsetDecoder.html) (rejet de l'UTF-8 invalide), [`AtomicReference`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicReference.html) (socket serveur et pool partagés avec l'arrêt du serveur)
 
-> **TODO :** ajouter les supports de cours et les autres sources utilisées.
-
 ### Usage de l'IA
 
 Claude (Anthropic) a été utilisé pour :
 
-- Généré les README.md et CONTRIBUTING.md
+- Générer les README.md et CONTRIBUTING.md
 - Javadoc
 - Certains tests unitaires
 
-Les propositions ont été relues, adaptées et testées par l'équipe.
+Gemini (Google) a été utilisé pour :
 
-> **TODO :** compléter cette section avec les autres usages de l'IA avant la livraison.
+- Structurer et relire la spécification du protocole applicatif (`docs/PROTOCOL.md`) ainsi que pour la syntaxe des diagrammes Mermaid.
+- Corriger une erreur sur les paramètres de 'COPY' du `Dockerfile` et aider pour la procédure de publication sur GHCR.
+- Aider à la relecture de code.
+
+Les propositions ont été relues, adaptées et testées par l'équipe.
 
 ## Auteurs
 
