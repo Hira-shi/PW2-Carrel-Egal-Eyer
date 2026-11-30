@@ -9,7 +9,6 @@ import static com.dai.protocol.Command.Type.START;
 import static com.dai.protocol.Command.Type.THEMES;
 import static com.dai.protocol.ErrorCode.EMPTY_LINE;
 import static com.dai.protocol.ErrorCode.INVALID_ANSWER;
-import static com.dai.protocol.ErrorCode.INVALID_USERNAME;
 import static com.dai.protocol.ErrorCode.LINE_TOO_LONG;
 import static com.dai.protocol.ErrorCode.MALFORMED_SYNTAX;
 import static com.dai.protocol.ErrorCode.UNKNOWN_COMMAND;
@@ -36,12 +35,14 @@ class MessageParserTest {
         assertNull(command.getChoice());
     }
 
-    /** Un pseudo au mauvais format produit {@code INVALID_USERNAME}. */
+    /**
+     * Le format du pseudo n'est pas vérifié par l'analyseur : c'est la partie qui le fait, après
+     * avoir vérifié l'état de la session (section 7.2).
+     */
     @Test
-    void rejectsInvalidUsername() {
-        assertEquals(INVALID_USERNAME, error("JOIN a!"));
-        assertEquals(INVALID_USERNAME, error("JOIN ab"));
-        assertEquals(INVALID_USERNAME, error("JOIN CestUnPseudoTropLong"));
+    void leavesUsernameValidationToGame() {
+        assertEquals("a!", command("JOIN a!").getArgument());
+        assertEquals("ab", command("JOIN ab").getArgument());
     }
 
     /** Une commande inconnue ou une ligne vide produit l'erreur correspondante. */
@@ -83,26 +84,37 @@ class MessageParserTest {
         assertEquals("geo", geo.getArgument());
 
         assertEquals(MALFORMED_SYNTAX, error("START geo europe"));
-        assertEquals(UNKNOWN_THEME, error("START café"));
+        // L'existence du thème est vérifiée par la partie, après l'état de la session.
+        assertEquals("!x", command("START !x").getArgument());
     }
 
-    /** {@code ANSWER} n'accepte qu'un nombre entre 1 et 4. */
+    /**
+     * {@code ANSWER} exige un seul argument ; un choix qui n'est pas un seul chiffre (zéro en
+     * tête compris) donne une commande sans choix, que la partie rejette avec {@code ERROR 6}.
+     */
     @Test
-    void parsesAnswerRange() {
+    void parsesAnswerChoice() {
         Command answer = command("ANSWER 2");
         assertEquals(ANSWER, answer.getType());
         assertEquals(2, answer.getChoice().intValue());
 
-        assertEquals(INVALID_ANSWER, error("ANSWER 9"));
-        assertEquals(INVALID_ANSWER, error("ANSWER 0"));
-        assertEquals(INVALID_ANSWER, error("ANSWER x"));
+        assertEquals(9, command("ANSWER 9").getChoice().intValue());
+        assertNull(command("ANSWER x").getChoice());
+        assertNull(command("ANSWER 01").getChoice());
+        assertNull(command("ANSWER 12").getChoice());
+        assertEquals(MALFORMED_SYNTAX, error("ANSWER"));
         assertEquals(MALFORMED_SYNTAX, error("ANSWER 1 2"));
     }
 
-    /** Une ligne plus longue que la limite produit {@code LINE_TOO_LONG}. */
+    /** La limite de 1024 octets compte le {@code \n} final et un éventuel {@code \r}. */
     @Test
     void rejectsLineLongerThanLimit() {
-        assertEquals(LINE_TOO_LONG, error("JOIN " + "a".repeat(MAX_LINE_BYTES)));
+        String longest = "JOIN " + "a".repeat(MAX_LINE_BYTES - 1 - "JOIN ".length());
+        assertEquals(JOIN, command(longest).getType());
+        assertEquals(LINE_TOO_LONG, error(longest + "a"));
+        assertEquals(LINE_TOO_LONG, error(longest + "\r"));
+        // é occupe 2 octets en UTF-8 : la limite porte sur les octets, pas sur les caractères.
+        assertEquals(LINE_TOO_LONG, error("JOIN " + "é".repeat(MAX_LINE_BYTES / 2)));
     }
 
     /** La ligne {@code ERROR} reprend le code et la description de la spécification. */

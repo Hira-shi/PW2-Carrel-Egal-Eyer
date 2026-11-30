@@ -87,6 +87,17 @@ public class Command {
     }
 
     /**
+     * Crée une commande {@code ANSWER} dont le choix n'est pas un nombre valide
+     * (par exemple {@code ANSWER x}). La partie y répondra {@code ERROR 6}, après avoir
+     * vérifié l'état de la session.
+     *
+     * @return la commande, sans choix
+     */
+    public static Command invalidAnswer() {
+        return new Command(Type.ANSWER, null, null);
+    }
+
+    /**
      * Crée une commande {@code QUIT}.
      *
      * @return la commande
@@ -116,7 +127,8 @@ public class Command {
     /**
      * Retourne le choix de réponse de la commande.
      *
-     * @return le numéro de réponse ({@code ANSWER}), ou {@code null}
+     * @return le numéro de réponse ({@code ANSWER}), ou {@code null} (y compris pour un
+     *         {@code ANSWER} dont le choix n'est pas un nombre)
      */
     public Integer getChoice() {
         return choice;
