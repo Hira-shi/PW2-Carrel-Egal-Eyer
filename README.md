@@ -166,6 +166,9 @@ sert à produire un JAR exécutable contenant les dépendances nécessaires.
 - [Documentation de Maven Wrapper](https://maven.apache.org/tools/wrapper/)
 - [Documentation de Maven Shade Plugin](https://maven.apache.org/plugins/maven-shade-plugin/)
 - [Conventional Commits](https://www.conventionalcommits.org/fr/v1.0.0/)
+- [Cours DAI, chapitre 08 : TCP et UDP](https://heigvd-dai-26.github.io/chapters/08-tcp-and-udp.html) et ses slides ([partie 1](https://heigvd-dai-26.github.io/slides/08-tcp-udp-part-1.html), [partie 2](https://heigvd-dai-26.github.io/slides/08-tcp-udp-part-2.html)) : `ServerSocket`, boucle `accept()`, flux `BufferedReader`/`BufferedWriter` en UTF-8, délimitation par `\n` et `flush()`, utilisés dans `QuizServer`, `ClientHandler`, `LineReader` et `QuizClient`
+- [Cours DAI, chapitre 09 : concurrence réseau](https://heigvd-dai-26.github.io/chapters/09-network-concurrency.html) : `ExecutorService` à taille fixe, `ClientHandler implements Runnable`, threads virtuels, `ConcurrentHashMap`, `AtomicInteger` et `AtomicBoolean`, utilisés dans `QuizServer`, `ClientHandler` et `QuizClient`
+- Documentation Java : [`ScheduledExecutorService`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ScheduledExecutorService.html) (timer de question), [`BlockingQueue`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/BlockingQueue.html) (file sortante par client), [`CharsetDecoder`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/charset/CharsetDecoder.html) (rejet de l'UTF-8 invalide), [`AtomicReference`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicReference.html) (socket serveur et pool partagés avec l'arrêt du serveur)
 
 > **TODO :** ajouter les supports de cours et les autres sources utilisées.
 
@@ -174,6 +177,8 @@ sert à produire un JAR exécutable contenant les dépendances nécessaires.
 Claude (Anthropic) a été utilisé pour :
 
 - Généré les README.md et CONTRIBUTING.md
+- Javadoc
+- Certains tests unitaires
 
 Les propositions ont été relues, adaptées et testées par l'équipe.
 
